@@ -37,11 +37,11 @@ footer{text-align:center;color:#7286a1;font-size:12px;margin-top:24px}
 
 <section class="tool" id="topdf"><h3>تبدیل چند تصویر به PDF</h3><p class="desc">چند تصویر انتخاب کن؛ هر تصویر در یک صفحه PDF قرار می‌گیرد.</p><label class="filebox"><strong>انتخاب تصاویر</strong><small>می‌توانی چند فایل را هم‌زمان انتخاب کنی</small><input id="toPdfFiles" type="file" accept="image/*" multiple></label><div class="grid" style="margin-top:16px"><div><label for="pageSize">اندازه صفحه</label><select id="pageSize"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">متناسب با تصویر</option></select></div><div><label for="orientation">جهت صفحه</label><select id="orientation"><option value="portrait">عمودی</option><option value="landscape">افقی</option></select></div></div><div class="actions"><button class="btn" id="makePdf">ساخت PDF</button></div><div class="status" id="toPdfStatus">هنوز تصویری انتخاب نشده است.</div></section>
 
-<section class="tool" id="pdftext"><h3>استخراج متن از PDF متنی</h3><p class="desc">متن قابل انتخاب داخل PDF را استخراج کن. برای PDF اسکن‌شده از ابزار «PDF اسکن‌شده به متن» استفاده کن.</p><label class="filebox"><strong>انتخاب فایل PDF</strong><small>فایل PDF متنی</small><input id="textPdfFile" type="file" accept="application/pdf,.pdf"></label><div class="actions"><button class="btn" id="extractPdfText">استخراج متن</button><button class="btn secondary" id="copyPdfText">کپی متن</button><button class="btn secondary" id="downloadPdfText">دانلود TXT</button></div><textarea id="pdfTextOutput" placeholder="متن استخراج‌شده اینجا نمایش داده می‌شود..."></textarea><div class="status" id="pdfTextStatus">آماده دریافت فایل PDF.</div></section>
+<section class="tool" id="pdftext"><h3>استخراج متن از PDF متنی</h3><p class="desc">متن قابل انتخاب داخل PDF را استخراج کن. برای PDF اسکن‌شده از ابزار «PDF اسکن‌شده به متن» استفاده کن.</p><label class="filebox"><strong>انتخاب فایل PDF</strong><small>فایل PDF متنی</small><input id="textPdfFile" type="file" accept="application/pdf,.pdf"></label><div class="actions"><button class="btn" id="extractPdfText">استخراج متن</button><button class="btn secondary" id="copyPdfText">کپی متن</button><button class="btn secondary" id="downloadPdfText">دانلود TXT</button></div><textarea dir="auto" id="pdfTextOutput" placeholder="متن استخراج‌شده اینجا نمایش داده می‌شود..."></textarea><div class="status" id="pdfTextStatus">آماده دریافت فایل PDF.</div></section>
 
-<section class="tool" id="ocr"><h3>تبدیل تصویر به متن (OCR)</h3><p class="desc">متن داخل عکس را با تشخیص نوری حروف استخراج کن. زبان را متناسب با متن تصویر انتخاب کن.</p><label class="filebox"><strong>انتخاب تصویر</strong><small>JPG، PNG یا WebP</small><input id="ocrFile" type="file" accept="image/*"></label><div style="margin-top:16px"><label for="ocrLang">زبان متن تصویر</label><select id="ocrLang"><option value="fas+eng">فارسی و انگلیسی</option><option value="eng">انگلیسی</option><option value="deu+eng">آلمانی و انگلیسی</option><option value="ara+eng">عربی و انگلیسی</option></select></div><div class="actions"><button class="btn" id="runOcr">استخراج متن از تصویر</button><button class="btn secondary" id="copyOcr">کپی متن</button><button class="btn secondary" id="downloadOcr">دانلود TXT</button></div><textarea id="ocrOutput" placeholder="نتیجه OCR اینجا نمایش داده می‌شود..."></textarea><div class="progress" id="ocrProgress"><span></span></div><div class="status" id="ocrStatus">برای شروع یک تصویر انتخاب کن.</div></section>
+<section class="tool" id="ocr"><h3>تبدیل تصویر به متن (OCR)</h3><p class="desc">متن داخل عکس را با تشخیص نوری حروف استخراج کن. زبان را متناسب با متن تصویر انتخاب کن.</p><label class="filebox"><strong>انتخاب تصویر</strong><small>JPG، PNG یا WebP</small><input id="ocrFile" type="file" accept="image/*"></label><div style="margin-top:16px"><label for="ocrLang">زبان متن تصویر</label><select id="ocrLang"><option value="fas+eng">فارسی و انگلیسی</option><option value="eng">انگلیسی</option><option value="deu+eng">آلمانی و انگلیسی</option><option value="ara+eng">عربی و انگلیسی</option></select></div><div class="actions"><button class="btn" id="runOcr">استخراج متن از تصویر</button><button class="btn secondary" id="copyOcr">کپی متن</button><button class="btn secondary" id="downloadOcr">دانلود TXT</button></div><textarea dir="auto" id="ocrOutput" placeholder="نتیجه OCR اینجا نمایش داده می‌شود..."></textarea><div class="progress" id="ocrProgress"><span></span></div><div class="status" id="ocrStatus">برای شروع یک تصویر انتخاب کن.</div></section>
 
-<section class="tool" id="pdfocr"><h3>تبدیل PDF اسکن‌شده به متن</h3><p class="desc">صفحات PDF به تصویر تبدیل و سپس OCR می‌شوند. برای فایل‌های چندصفحه‌ای ممکن است چند دقیقه زمان ببرد.</p><label class="filebox"><strong>انتخاب PDF اسکن‌شده</strong><small>PDF تصویری یا اسکن‌شده</small><input id="ocrPdfFile" type="file" accept="application/pdf,.pdf"></label><div style="margin-top:16px"><label for="pdfOcrLang">زبان متن</label><select id="pdfOcrLang"><option value="fas+eng">فارسی و انگلیسی</option><option value="eng">انگلیسی</option><option value="deu+eng">آلمانی و انگلیسی</option><option value="ara+eng">عربی و انگلیسی</option></select></div><div class="actions"><button class="btn" id="runPdfOcr">شروع استخراج متن</button><button class="btn secondary" id="copyPdfOcr">کپی متن</button><button class="btn secondary" id="downloadPdfOcr">دانلود TXT</button></div><textarea id="pdfOcrOutput" placeholder="متن صفحات اینجا نمایش داده می‌شود..."></textarea><div class="progress" id="pdfOcrProgress"><span></span></div><div class="status" id="pdfOcrStatus">برای شروع یک PDF انتخاب کن.</div></section>
+<section class="tool" id="pdfocr"><h3>تبدیل PDF اسکن‌شده به متن</h3><p class="desc">صفحات PDF به تصویر تبدیل و سپس OCR می‌شوند. برای فایل‌های چندصفحه‌ای ممکن است چند دقیقه زمان ببرد.</p><label class="filebox"><strong>انتخاب PDF اسکن‌شده</strong><small>PDF تصویری یا اسکن‌شده</small><input id="ocrPdfFile" type="file" accept="application/pdf,.pdf"></label><div style="margin-top:16px"><label for="pdfOcrLang">زبان متن</label><select id="pdfOcrLang"><option value="fas+eng">فارسی و انگلیسی</option><option value="eng">انگلیسی</option><option value="deu+eng">آلمانی و انگلیسی</option><option value="ara+eng">عربی و انگلیسی</option></select></div><div class="actions"><button class="btn" id="runPdfOcr">شروع استخراج متن</button><button class="btn secondary" id="copyPdfOcr">کپی متن</button><button class="btn secondary" id="downloadPdfOcr">دانلود TXT</button></div><textarea dir="auto" id="pdfOcrOutput" placeholder="متن صفحات اینجا نمایش داده می‌شود..."></textarea><div class="progress" id="pdfOcrProgress"><span></span></div><div class="status" id="pdfOcrStatus">برای شروع یک PDF انتخاب کن.</div></section>
 
 <section class="tool" id="pdfcompress"><h3>کاهش حجم PDF</h3><p class="desc">صفحات PDF به تصاویر فشرده تبدیل می‌شوند. این روش می‌تواند حجم را کم کند، اما متن خروجی دیگر قابل انتخاب یا جست‌وجو نخواهد بود.</p><label class="filebox"><strong>انتخاب فایل PDF</strong><small>PDF چندصفحه‌ای نیز پشتیبانی می‌شود</small><input id="compressPdfFile" type="file" accept="application/pdf,.pdf"></label><div class="grid" style="margin-top:16px"><div><label for="pdfQuality">کیفیت صفحات: <span class="rangeval" id="pdfQualityVal">65%</span></label><input id="pdfQuality" type="range" min="25" max="90" value="65"></div><div><label for="pdfScale">وضوح پردازش</label><select id="pdfScale"><option value="1">کم (سریع‌تر و کم‌حجم‌تر)</option><option value="1.35" selected>متوسط</option><option value="1.8">بالا (واضح‌تر و حجیم‌تر)</option></select></div></div><div class="actions"><button class="btn" id="compressPdf">فشرده‌سازی PDF</button></div><div class="progress" id="compressPdfProgress"><span></span></div><div class="status" id="compressPdfStatus">برای شروع یک PDF انتخاب کن.</div></section>
 </main>
@@ -62,7 +62,7 @@ $('quality').addEventListener('input',()=> $('qualityVal').textContent=$('qualit
 $('pdfQuality').addEventListener('input',()=> $('pdfQualityVal').textContent=$('pdfQuality').value+'%');
 function loadImage(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(u);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(u);reject(Error('خواندن تصویر ناموفق بود.'))};img.src=u})}
 $('compressImg').onclick=async()=>{const f=$('imgFile').files[0];if(!f)return setStatus('imgStatus','ابتدا یک تصویر انتخاب کن.','error');try{setStatus('imgStatus','در حال پردازش تصویر...');const img=await loadImage(f),c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);const type=$('imgFormat').value,q=Number($('quality').value)/100;const blob=await new Promise(r=>c.toBlob(r,type,type==='image/png'?undefined:q));if(!blob)throw Error('مرورگر نتوانست تصویر را تبدیل کند.');download(blob,safeName(f,type.split('/')[1]));setStatus('imgStatus',`انجام شد.\nحجم اولیه: ${(f.size/1024).toFixed(1)} KB\nحجم خروجی: ${(blob.size/1024).toFixed(1)} KB\nتغییر حجم: ${((1-blob.size/f.size)*100).toFixed(1)}٪`,'good')}catch(e){setStatus('imgStatus',e.message,'error')}};
-$('makePdf').onclick=async()=>{const files=[...$('toPdfFiles').files];if(!files.length)return setStatus('toPdfStatus','ابتدا حداقل یک تصویر انتخاب کن.','error');try{if(!window.jspdf)throw Error('کتابخانه PDF بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');setStatus('toPdfStatus','در حال ساخت PDF...');const {jsPDF}=window.jspdf;let doc=null;for(let i=0;i<files.length;i++){const img=await loadImage(files[i]);let orient=$('orientation').value,format=$('pageSize').value;let w,h;if(format==='fit'){w=img.naturalWidth;h=img.naturalHeight;doc=new jsPDF({orientation:w>h?'landscape':'portrait',unit:'px',format:[w,h],hotfixes:['px_scaling']})}else{doc=doc||new jsPDF({orientation:orient,unit:'mm',format:format});if(i)doc.addPage(format,orient);const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),ratio=Math.min(pw/img.naturalWidth,ph/img.naturalHeight),iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',(pw-iw)/2,(ph-ih)/2,iw,ih);continue}const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,w,h)}download(doc.output('blob'),'images.pdf');setStatus('toPdfStatus',`${files.length} تصویر با موفقیت به PDF تبدیل شد.`,'good')}catch(e){setStatus('toPdfStatus',e.message,'error')}};
+$('makePdf').onclick=async()=>{const files=[...$('toPdfFiles').files];if(!files.length)return setStatus('toPdfStatus','ابتدا حداقل یک تصویر انتخاب کن.','error');try{if(!window.jspdf)throw Error('کتابخانه PDF بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');setStatus('toPdfStatus','در حال ساخت PDF...');const {jsPDF}=window.jspdf;let doc=null;for(let i=0;i<files.length;i++){const img=await loadImage(files[i]);let orient=$('orientation').value,format=$('pageSize').value;let w,h;if(format==='fit'){w=img.naturalWidth;h=img.naturalHeight;if(!doc)doc=new jsPDF({orientation:w>h?'landscape':'portrait',unit:'px',format:[w,h],hotfixes:['px_scaling']});else doc.addPage([w,h],w>h?'landscape':'portrait')}else{doc=doc||new jsPDF({orientation:orient,unit:'mm',format:format});if(i)doc.addPage(format,orient);const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),ratio=Math.min(pw/img.naturalWidth,ph/img.naturalHeight),iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',(pw-iw)/2,(ph-ih)/2,iw,ih);continue}const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,w,h)}download(doc.output('blob'),'images.pdf');setStatus('toPdfStatus',`${files.length} تصویر با موفقیت به PDF تبدیل شد.`,'good')}catch(e){setStatus('toPdfStatus',e.message,'error')}};
 async function getPdf(file){if(!window.pdfjsLib)throw Error('کتابخانه PDF بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return pdfjsLib.getDocument({data:new Uint8Array(await readFile(file))}).promise}
 // بازسازی متن PDF با توجه به موقعیت واقعی حروف؛ از فاصله‌گذاری بین تک‌تک حروف جلوگیری می‌کند.
 function normalizePersianText(text){
@@ -70,34 +70,40 @@ function normalizePersianText(text){
     .normalize('NFKC')
     .replace(/[يى]/g,'ی')
     .replace(/ك/g,'ک')
-    .replace(/[\u200e\u200f\u202a-\u202e]/g,'')
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'')
     .replace(/[ \t]+/g,' ')
-    .replace(/\n[ \t]+/g,'\n')
+    .replace(/\s+([،؛:!?؟.])/g,'$1')
     .trim();
 }
+function isRtlText(text){
+  return /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(text||'');
+}
+// PDF.js sometimes returns RTL text fragments in visual-position order.
+// Rebuild each line from its x-coordinates instead of trusting item array order.
 function pdfPageToText(items){
   const lines=[];
   for(const item of items){
-    if(!item.str || !item.str.trim()) continue;
+    const text=String(item.str||'');
+    if(!text.trim()) continue;
     const tr=item.transform||[1,0,0,1,0,0];
     const x=Number(tr[4])||0, y=Number(tr[5])||0;
-    const font=Math.max(5,Math.hypot(tr[2]||0,tr[3]||0)||Math.abs(tr[0])||10);
-    let line=lines.find(l=>Math.abs(l.y-y)<=Math.max(2,font*.45));
+    const font=Math.max(5,Math.hypot(Number(tr[2])||0,Number(tr[3])||0)||10);
+    let line=lines.find(row=>Math.abs(row.y-y)<=Math.max(2,font*.35));
     if(!line){line={y,font,items:[]};lines.push(line);}
-    line.items.push({text:item.str,x,y,width:Math.abs(item.width||0),font,dir:item.dir||''});
+    line.items.push({text,x,y,width:Math.max(0,Number(item.width)||0),font,dir:item.dir||''});
   }
   lines.sort((a,b)=>b.y-a.y);
   return lines.map(line=>{
-    const parts=line.items;
+    const rtlCount=line.items.filter(v=>v.dir==='rtl'||isRtlText(v.text)).length;
+    const ltrCount=line.items.filter(v=>v.dir==='ltr'&&!isRtlText(v.text)).length;
+    const rtl=rtlCount>=ltrCount;
+    const parts=[...line.items].sort((a,b)=>rtl ? (b.x-a.x) : (a.x-b.x));
     let result='',prev=null;
     for(const cur of parts){
       if(prev){
-        const sameDirection=(cur.dir==='rtl'||prev.dir==='rtl');
-        let gap;
-        if(sameDirection || cur.x<prev.x) gap=prev.x-(cur.x+cur.width);
-        else gap=cur.x-(prev.x+prev.width);
-        const threshold=Math.max(1.2,Math.min(cur.font,prev.font)*.20);
-        if(gap>threshold) result+=' ';
+        const gap=rtl ? (prev.x-(cur.x+cur.width)) : (cur.x-(prev.x+prev.width));
+        const threshold=Math.max(1.25,Math.min(cur.font,prev.font)*.20);
+        if(gap>threshold && !/\s$/.test(result) && !/^\s/.test(cur.text)) result+=' ';
       }
       result+=cur.text;
       prev=cur;
