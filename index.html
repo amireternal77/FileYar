@@ -70,9 +70,9 @@ function normalizePersianText(text){
     .normalize('NFKC')
     .replace(/[يى]/g,'ی')
     .replace(/ك/g,'ک')
-    .replace(/[\\u200e\\u200f\\u202a-\\u202e]/g,'')
-    .replace(/[ \\t]+/g,' ')
-    .replace(/\\n[ \\t]+/g,'\\n')
+    .replace(/[\u200e\u200f\u202a-\u202e]/g,'')
+    .replace(/[ \t]+/g,' ')
+    .replace(/\n[ \t]+/g,'\n')
     .trim();
 }
 function pdfPageToText(items){
@@ -103,9 +103,9 @@ function pdfPageToText(items){
       prev=cur;
     }
     return normalizePersianText(result);
-  }).filter(Boolean).join('\\n');
+  }).filter(Boolean).join('\n');
 }
-$('extractPdfText').onclick=async()=>{const f=$('textPdfFile').files[0];if(!f)return setStatus('pdfTextStatus','ابتدا PDF انتخاب کن.','error');try{setStatus('pdfTextStatus','در حال استخراج و مرتب‌سازی متن...');const pdf=await getPdf(f);let out='';for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),c=await p.getTextContent({disableCombineTextItems:false});out+=`--- صفحه ${n} ---\\n`+pdfPageToText(c.items)+'\\n\\n'}$('pdfTextOutput').value=out.trim();setStatus('pdfTextStatus',out.trim()?'استخراج متن تمام شد. اگر PDF فونت یا ترتیب نوشتاری معیوب داشته باشد، نتیجه ممکن است نیاز به بازبینی داشته باشد.':'متنی در PDF پیدا نشد؛ احتمالاً فایل اسکن‌شده است. از ابزار OCR استفاده کن.',out.trim()?'good':'error')}catch(e){setStatus('pdfTextStatus',e.message,'error')}};
+$('extractPdfText').onclick=async()=>{const f=$('textPdfFile').files[0];if(!f)return setStatus('pdfTextStatus','ابتدا PDF انتخاب کن.','error');try{setStatus('pdfTextStatus','در حال استخراج و مرتب‌سازی متن...');const pdf=await getPdf(f);let out='';for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),c=await p.getTextContent({disableCombineTextItems:false});out+=`--- صفحه ${n} ---\n`+pdfPageToText(c.items)+'\n\n'}$('pdfTextOutput').value=out.trim();setStatus('pdfTextStatus',out.trim()?'استخراج متن تمام شد. اگر PDF فونت یا ترتیب نوشتاری معیوب داشته باشد، نتیجه ممکن است نیاز به بازبینی داشته باشد.':'متنی در PDF پیدا نشد؛ احتمالاً فایل اسکن‌شده است. از ابزار OCR استفاده کن.',out.trim()?'good':'error')}catch(e){setStatus('pdfTextStatus',e.message,'error')}};
 async function doOcr(image,lang,statusId,progressId){if(!window.Tesseract)throw Error('کتابخانه OCR بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');const p=$(progressId),bar=p.querySelector('span');p.style.display='block';bar.style.width='0%';const worker=await Tesseract.createWorker(lang,1,{logger:m=>{if(m.status){setStatus(statusId,m.status+(m.progress!=null?' '+Math.round(m.progress*100)+'٪':''));if(m.progress!=null)bar.style.width=(m.progress*100)+'%'}}});try{const result=await worker.recognize(image);return normalizePersianText(result.data.text)}finally{await worker.terminate()}}
 $('runOcr').onclick=async()=>{const f=$('ocrFile').files[0];if(!f)return setStatus('ocrStatus','ابتدا یک تصویر انتخاب کن.','error');try{setStatus('ocrStatus','در حال آماده‌سازی OCR...');$('ocrOutput').value=await doOcr(f,$('ocrLang').value,'ocrStatus','ocrProgress');setStatus('ocrStatus','استخراج متن تمام شد.','good')}catch(e){setStatus('ocrStatus',e.message,'error')}};
 $('runPdfOcr').onclick=async()=>{const f=$('ocrPdfFile').files[0];if(!f)return setStatus('pdfOcrStatus','ابتدا PDF انتخاب کن.','error');try{setStatus('pdfOcrStatus','در حال باز کردن PDF...');const pdf=await getPdf(f);let all='';for(let n=1;n<=pdf.numPages;n++){setStatus('pdfOcrStatus',`در حال پردازش صفحه ${n} از ${pdf.numPages}...`);const page=await pdf.getPage(n),vp=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;all+=`\n--- صفحه ${n} ---\n`+await doOcr(canvas,$('pdfOcrLang').value,'pdfOcrStatus','pdfOcrProgress')+'\n';$('pdfOcrOutput').value=all}setStatus('pdfOcrStatus',`استخراج متن ${pdf.numPages} صفحه تمام شد.`,'good')}catch(e){setStatus('pdfOcrStatus',e.message,'error')}};
