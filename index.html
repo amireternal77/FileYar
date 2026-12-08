@@ -64,8 +64,49 @@ function loadImage(file){return new Promise((resolve,reject)=>{const u=URL.creat
 $('compressImg').onclick=async()=>{const f=$('imgFile').files[0];if(!f)return setStatus('imgStatus','ابتدا یک تصویر انتخاب کن.','error');try{setStatus('imgStatus','در حال پردازش تصویر...');const img=await loadImage(f),c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);const type=$('imgFormat').value,q=Number($('quality').value)/100;const blob=await new Promise(r=>c.toBlob(r,type,type==='image/png'?undefined:q));if(!blob)throw Error('مرورگر نتوانست تصویر را تبدیل کند.');download(blob,safeName(f,type.split('/')[1]));setStatus('imgStatus',`انجام شد.\nحجم اولیه: ${(f.size/1024).toFixed(1)} KB\nحجم خروجی: ${(blob.size/1024).toFixed(1)} KB\nتغییر حجم: ${((1-blob.size/f.size)*100).toFixed(1)}٪`,'good')}catch(e){setStatus('imgStatus',e.message,'error')}};
 $('makePdf').onclick=async()=>{const files=[...$('toPdfFiles').files];if(!files.length)return setStatus('toPdfStatus','ابتدا حداقل یک تصویر انتخاب کن.','error');try{if(!window.jspdf)throw Error('کتابخانه PDF بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');setStatus('toPdfStatus','در حال ساخت PDF...');const {jsPDF}=window.jspdf;let doc=null;for(let i=0;i<files.length;i++){const img=await loadImage(files[i]);let orient=$('orientation').value,format=$('pageSize').value;let w,h;if(format==='fit'){w=img.naturalWidth;h=img.naturalHeight;doc=new jsPDF({orientation:w>h?'landscape':'portrait',unit:'px',format:[w,h],hotfixes:['px_scaling']})}else{doc=doc||new jsPDF({orientation:orient,unit:'mm',format:format});if(i)doc.addPage(format,orient);const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),ratio=Math.min(pw/img.naturalWidth,ph/img.naturalHeight),iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',(pw-iw)/2,(ph-ih)/2,iw,ih);continue}const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,w,h)}download(doc.output('blob'),'images.pdf');setStatus('toPdfStatus',`${files.length} تصویر با موفقیت به PDF تبدیل شد.`,'good')}catch(e){setStatus('toPdfStatus',e.message,'error')}};
 async function getPdf(file){if(!window.pdfjsLib)throw Error('کتابخانه PDF بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return pdfjsLib.getDocument({data:new Uint8Array(await readFile(file))}).promise}
-$('extractPdfText').onclick=async()=>{const f=$('textPdfFile').files[0];if(!f)return setStatus('pdfTextStatus','ابتدا PDF انتخاب کن.','error');try{setStatus('pdfTextStatus','در حال استخراج متن...');const pdf=await getPdf(f);let out='';for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),c=await p.getTextContent();out+=`--- صفحه ${n} ---\n`+c.items.map(x=>x.str).join(' ')+'\n\n'}$('pdfTextOutput').value=out.trim();setStatus('pdfTextStatus',out.trim()?'استخراج متن تمام شد.':'متنی در PDF پیدا نشد؛ احتمالاً فایل اسکن‌شده است. از ابزار OCR استفاده کن.',out.trim()?'good':'error')}catch(e){setStatus('pdfTextStatus',e.message,'error')}};
-async function doOcr(image,lang,statusId,progressId){if(!window.Tesseract)throw Error('کتابخانه OCR بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');const p=$(progressId),bar=p.querySelector('span');p.style.display='block';bar.style.width='0%';const worker=await Tesseract.createWorker(lang,1,{logger:m=>{if(m.status){setStatus(statusId,m.status+(m.progress!=null?' '+Math.round(m.progress*100)+'٪':''));if(m.progress!=null)bar.style.width=(m.progress*100)+'%'}}});try{const result=await worker.recognize(image);return result.data.text}finally{await worker.terminate()}}
+// بازسازی متن PDF با توجه به موقعیت واقعی حروف؛ از فاصله‌گذاری بین تک‌تک حروف جلوگیری می‌کند.
+function normalizePersianText(text){
+  return String(text||'')
+    .normalize('NFKC')
+    .replace(/[يى]/g,'ی')
+    .replace(/ك/g,'ک')
+    .replace(/[\\u200e\\u200f\\u202a-\\u202e]/g,'')
+    .replace(/[ \\t]+/g,' ')
+    .replace(/\\n[ \\t]+/g,'\\n')
+    .trim();
+}
+function pdfPageToText(items){
+  const lines=[];
+  for(const item of items){
+    if(!item.str || !item.str.trim()) continue;
+    const tr=item.transform||[1,0,0,1,0,0];
+    const x=Number(tr[4])||0, y=Number(tr[5])||0;
+    const font=Math.max(5,Math.hypot(tr[2]||0,tr[3]||0)||Math.abs(tr[0])||10);
+    let line=lines.find(l=>Math.abs(l.y-y)<=Math.max(2,font*.45));
+    if(!line){line={y,font,items:[]};lines.push(line);}
+    line.items.push({text:item.str,x,y,width:Math.abs(item.width||0),font,dir:item.dir||''});
+  }
+  lines.sort((a,b)=>b.y-a.y);
+  return lines.map(line=>{
+    const parts=line.items;
+    let result='',prev=null;
+    for(const cur of parts){
+      if(prev){
+        const sameDirection=(cur.dir==='rtl'||prev.dir==='rtl');
+        let gap;
+        if(sameDirection || cur.x<prev.x) gap=prev.x-(cur.x+cur.width);
+        else gap=cur.x-(prev.x+prev.width);
+        const threshold=Math.max(1.2,Math.min(cur.font,prev.font)*.20);
+        if(gap>threshold) result+=' ';
+      }
+      result+=cur.text;
+      prev=cur;
+    }
+    return normalizePersianText(result);
+  }).filter(Boolean).join('\\n');
+}
+$('extractPdfText').onclick=async()=>{const f=$('textPdfFile').files[0];if(!f)return setStatus('pdfTextStatus','ابتدا PDF انتخاب کن.','error');try{setStatus('pdfTextStatus','در حال استخراج و مرتب‌سازی متن...');const pdf=await getPdf(f);let out='';for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),c=await p.getTextContent({disableCombineTextItems:false});out+=`--- صفحه ${n} ---\\n`+pdfPageToText(c.items)+'\\n\\n'}$('pdfTextOutput').value=out.trim();setStatus('pdfTextStatus',out.trim()?'استخراج متن تمام شد. اگر PDF فونت یا ترتیب نوشتاری معیوب داشته باشد، نتیجه ممکن است نیاز به بازبینی داشته باشد.':'متنی در PDF پیدا نشد؛ احتمالاً فایل اسکن‌شده است. از ابزار OCR استفاده کن.',out.trim()?'good':'error')}catch(e){setStatus('pdfTextStatus',e.message,'error')}};
+async function doOcr(image,lang,statusId,progressId){if(!window.Tesseract)throw Error('کتابخانه OCR بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');const p=$(progressId),bar=p.querySelector('span');p.style.display='block';bar.style.width='0%';const worker=await Tesseract.createWorker(lang,1,{logger:m=>{if(m.status){setStatus(statusId,m.status+(m.progress!=null?' '+Math.round(m.progress*100)+'٪':''));if(m.progress!=null)bar.style.width=(m.progress*100)+'%'}}});try{const result=await worker.recognize(image);return normalizePersianText(result.data.text)}finally{await worker.terminate()}}
 $('runOcr').onclick=async()=>{const f=$('ocrFile').files[0];if(!f)return setStatus('ocrStatus','ابتدا یک تصویر انتخاب کن.','error');try{setStatus('ocrStatus','در حال آماده‌سازی OCR...');$('ocrOutput').value=await doOcr(f,$('ocrLang').value,'ocrStatus','ocrProgress');setStatus('ocrStatus','استخراج متن تمام شد.','good')}catch(e){setStatus('ocrStatus',e.message,'error')}};
 $('runPdfOcr').onclick=async()=>{const f=$('ocrPdfFile').files[0];if(!f)return setStatus('pdfOcrStatus','ابتدا PDF انتخاب کن.','error');try{setStatus('pdfOcrStatus','در حال باز کردن PDF...');const pdf=await getPdf(f);let all='';for(let n=1;n<=pdf.numPages;n++){setStatus('pdfOcrStatus',`در حال پردازش صفحه ${n} از ${pdf.numPages}...`);const page=await pdf.getPage(n),vp=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;all+=`\n--- صفحه ${n} ---\n`+await doOcr(canvas,$('pdfOcrLang').value,'pdfOcrStatus','pdfOcrProgress')+'\n';$('pdfOcrOutput').value=all}setStatus('pdfOcrStatus',`استخراج متن ${pdf.numPages} صفحه تمام شد.`,'good')}catch(e){setStatus('pdfOcrStatus',e.message,'error')}};
 $('compressPdf').onclick=async()=>{const f=$('compressPdfFile').files[0];if(!f)return setStatus('compressPdfStatus','ابتدا PDF انتخاب کن.','error');try{if(!window.jspdf)throw Error('کتابخانه PDF بارگذاری نشده؛ اتصال اینترنت را بررسی کن.');const pdf=await getPdf(f),{jsPDF}=window.jspdf;let doc=null;const scale=Number($('pdfScale').value),q=Number($('pdfQuality').value)/100;for(let n=1;n<=pdf.numPages;n++){setStatus('compressPdfStatus',`در حال فشرده‌سازی صفحه ${n} از ${pdf.numPages}...`);const page=await pdf.getPage(n),vp=page.getViewport({scale}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const orient=c.width>c.height?'landscape':'portrait',w=c.width,h=c.height;if(!doc)doc=new jsPDF({orientation:orient,unit:'px',format:[w,h],hotfixes:['px_scaling'],compress:true});else doc.addPage([w,h],orient);doc.addImage(c.toDataURL('image/jpeg',q),'JPEG',0,0,w,h,undefined,'FAST')}const blob=doc.output('blob');download(blob,safeName(f,'compressed.pdf'));setStatus('compressPdfStatus',`فشرده‌سازی تمام شد.\nحجم اولیه: ${(f.size/1024/1024).toFixed(2)} MB\nحجم خروجی: ${(blob.size/1024/1024).toFixed(2)} MB\nتوجه: خروجی تصویری است و متن آن قابل انتخاب نیست.`,'good')}catch(e){setStatus('compressPdfStatus',e.message,'error')}};
